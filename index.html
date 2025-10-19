@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Product Review App</title>
+</head>
+<body>
+  <h2>Submit a Product Review</h2>
+  <form id="reviewForm">
+    <label>Product Name:</label><br>
+    <input type="text" id="product_name" required><br><br>
+
+    <label>Reviewer:</label><br>
+    <input type="text" id="reviewer" required><br><br>
+
+    <label>Rating (1–5):</label><br>
+    <input type="number" id="rating" min="1" max="5" required><br><br>
+
+    <label>Comment:</label><br>
+    <textarea id="comment" required></textarea><br><br>
+
+    <button type="submit">Submit Review</button>
+  </form>
+
+  <h3>Reviews</h3>
+  <ul id="reviewList"></ul>
+
+  <script>
+    const form = document.getElementById('reviewForm');
+    const reviewList = document.getElementById('reviewList');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); // Prevent page reload
+
+      const review = {
+        product_name: document.getElementById('product_name').value,
+        reviewer: document.getElementById('reviewer').value,
+        rating: parseInt(document.getElementById('rating').value),
+        comment: document.getElementById('comment').value
+      };
+
+      const response = await fetch('http://127.0.0.1:8000/reviews/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(review)
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const item = document.createElement('li');
+        item.textContent = `${data.product_name} (${data.rating}/5) by ${data.reviewer}: ${data.comment}`;
+        reviewList.appendChild(item);
+        form.reset();
+      } else {
+        alert('Failed to submit review');
+      }
+    });
+
+    // Load existing reviews
+    async function loadReviews() {
+      const response = await fetch('http://127.0.0.1:8000/reviews/');
+      const reviews = await response.json();
+      reviews.forEach(r => {
+        const item = document.createElement('li');
+        item.textContent = `${r.product_name} (${r.rating}/5) by ${r.reviewer}: ${r.comment}`;
+        reviewList.appendChild(item);
+      });
+    }
+
+    loadReviews();
+  </script>
+</body>
+</html>
